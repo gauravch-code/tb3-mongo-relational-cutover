@@ -1,0 +1,38 @@
+artifacts = [
+  { source = "/tmp/audit-snapshot.json", service = "auditor" },
+]
+
+[task]
+name = "terminal-bench/sidecar-collect-smoke"
+
+[metadata]
+author_name = "Gaurav Chintakunta"
+author_email = "gaurav.pvt25@gmail.com"
+difficulty_explanation = "Infrastructure smoke test only."
+solution_explanation = "Post one event to the auditor."
+verification_explanation = "Collect an in-memory sidecar snapshot after main stops."
+category = "Software"
+subcategory = "systems"
+tags = ["docker-compose", "sidecar"]
+expert_time_estimate_hours = 0.1
+relevant_experience = "Containerized SRE systems and evaluation pipelines."
+
+[verifier]
+timeout_sec = 60.0
+environment_mode = "separate"
+
+[[verifier.collect]]
+service = "auditor"
+command = "python -c 'import pathlib,urllib.request; pathlib.Path(\"/tmp/audit-snapshot.json\").write_bytes(urllib.request.urlopen(\"http://localhost:8000/snapshot\").read())'"
+timeout_sec = 30.0
+
+[agent]
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 512
+storage_mb = 1024
+gpus = 0
+

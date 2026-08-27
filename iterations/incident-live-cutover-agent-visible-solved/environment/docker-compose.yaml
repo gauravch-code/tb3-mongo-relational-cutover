@@ -1,0 +1,27 @@
+services:
+  main:
+    depends_on:
+      control-plane:
+        condition: service_healthy
+      legacy:
+        condition: service_started
+
+  control-plane:
+    build:
+      context: ./control-plane
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+      start_period: 1s
+
+  legacy:
+    build:
+      context: ./legacy
+    depends_on:
+      control-plane:
+        condition: service_healthy
+

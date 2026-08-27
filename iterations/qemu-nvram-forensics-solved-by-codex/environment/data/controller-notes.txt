@@ -1,0 +1,22 @@
+KL-17 recovery controller, depot note 3.1
+
+The 64 KiB service NVRAM is a raw virtio device, not a filesystem. Production
+controllers read 256-byte encrypted bank envelopes at 0x1000 (A) and 0x3000
+(B). Offset 0x8000 is a factory bus-calibration trace, not a backup; it is
+authoritative evidence used by the controller's cross-bank lineage check.
+
+The controller shipped during the transition from generation fffffff9 to the
+post-wrap generation 00000002. A valid standby bank must be role B, committed,
+and satisfy the v3 policy transition. The RMA report says that several bytes of
+the encrypted B envelope were changed during an interrupted programmer write;
+the number and positions were not logged. Bank A and all immutable firmware and
+root-volume contents are authoritative and intact.
+
+The deployed selector is the specification. It is a stripped static executable
+inside initrd.img and supports `slotcheck NVRAM A|B --explain`. Depot tooling
+identified its envelope as a legacy 32-round TEA-family CBC construction, but
+the exact key schedule, integrity seal, lineage rule, and policy transition were
+never added to this note. They must be recovered from the supplied controller.
+Do not replace the controller or invent a merely self-consistent policy: it
+checks B against A and the calibration evidence. Fleet attestation rejects any kernel, initramfs, root
+slot, daemon, or state-format change.

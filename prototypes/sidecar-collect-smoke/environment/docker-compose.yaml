@@ -1,0 +1,18 @@
+services:
+  main:
+    depends_on:
+      auditor:
+        condition: service_healthy
+
+  auditor:
+    build:
+      context: ./auditor
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/snapshot')"]
+      interval: 1s
+      timeout: 3s
+      retries: 20
+      start_period: 1s
+

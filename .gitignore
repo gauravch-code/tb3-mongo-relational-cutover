@@ -1,0 +1,17 @@
+# harbor outputs
+jobs/
+.harbor/
+tasks-cheat/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

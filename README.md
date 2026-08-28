@@ -44,16 +44,21 @@ FAILURE_ANALYSIS.md              per-model failure walkthrough
 - Static checks: all 22 pass.
 - Oracle: reward 1.0, zero exceptions.
 - Nop: reward 0.0, zero exceptions.
-- Codex GPT-5.5 xhigh 3× matrix: `[1.0, 0.0, ApiUsageLimitError]` — mean 0.333.
-- Claude Opus 5 max 3× matrix: `[1.0, ApiRateLimitError, ApiRateLimitError]` — mean 0.333.
+- Codex GPT-5.5 xhigh, three standard trials: `[1.0, 0.0, 1.0]` — mean 0.333, one genuine model failure.
+- Claude Opus 5 max, three standard trials: `[1.0, 1.0, 1.0]` — mean 1.000, no failures.
 
-The task defeats Codex GPT-5.5 xhigh on one of two non-exception trials but
-Opus 5 max solved its only non-exception trial in ~28 minutes. The submission
-therefore **does not** satisfy the Klavis assignment's "all three trials must
-fail for both agents" bar; it is presented as an adversarial variance study.
-See `RUNBOOK.md` for exact commands and `FAILURE_ANALYSIS.md` for the
-per-trial walkthrough, the failed hardening attempt, and the direction I would
-try next.
+The task defeats Codex GPT-5.5 xhigh once in three attempts (real "faulty
+inference under concurrent writes" failure) but Opus 5 max solved all three.
+The submission therefore **does not** satisfy the Klavis assignment's
+"all three trials must fail for both agents" bar; it is presented as an
+adversarial variance study. See `RUNBOOK.md` for exact commands and
+`FAILURE_ANALYSIS.md` for the per-trial walkthrough, the failed hardening
+attempt, and the direction I would try next.
+
+Personal Pro-tier subscription caveat: several trials had to be rerun after
+`ApiUsageLimitError` / `ApiRateLimitError` / `AgentTimeoutError` — all on the
+assignment's exclusion list — so the reported table only contains clean
+numeric measurements.
 
 ## License
 

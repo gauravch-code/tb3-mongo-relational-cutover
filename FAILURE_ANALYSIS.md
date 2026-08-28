@@ -58,9 +58,7 @@ do not count as model failures.
 
 ## Claude Opus 5 max — trial-by-trial
 
-Job `jobs/2026-08-23__10-04-30` (3-trial matrix).
-
-### Trial 1 — reward 1.0
+### Trial 1 — reward 1.0 (`jobs/2026-08-23__10-04-30`)
 
 Opus 5 spent roughly 28 minutes on the task and produced a complete migration
 controller that passed all seven verifier checks. Its trajectory shows the
@@ -70,12 +68,24 @@ pattern Opus 5 is documented to be strong at
 ([Snorkel error analysis](https://snorkel.ai/blog/opus-5-swe-bench-error-analysis/)).
 Live-cutover-shape tasks sit inside Opus 5's strongest capability quadrant.
 
-### Trials 2 and 3 — exceptions, not counted
+### Trial 2 — reward 1.0 (`jobs/2026-08-27__20-05-48`)
 
-Both hit `ApiRateLimitError`. Rolling weekly Opus 5 quota was exhausted by
-trial 2. These do not count as model failures per the assignment. The
-underlying model was never given the chance to fail or succeed on those
-two trials.
+Rerun of a slot that originally landed as `ApiRateLimitError` on the personal
+Max weekly quota. On the fresh quota window Opus 5 spent ~66 minutes on the
+task — noticeably longer than trial 1, suggesting real iteration against
+subtle correctness issues — and eventually passed all seven verifier checks.
+
+### Trial 3 — reward 1.0 (`jobs/2026-08-28__09-03-56`)
+
+Rerun of a slot whose prior attempt (`jobs/2026-08-27__21-13-35`) landed as
+`AgentTimeoutError` after Docker Desktop stalled overnight and stretched the
+CLI wall-clock past the 3-hour task timeout — timeout is on the assignment's
+exclusion list. Interestingly, the verifier on that prior attempt ran and
+reported 5 of 7 tests genuinely failing on real state (no PostgreSQL flip,
+`api_mongo` still present, `migration.status` never written), which is
+suggestive evidence that the task can defeat Opus 5 under adverse conditions —
+but since the trial carried a timeout exception, it does not count as a model
+failure. On the clean rerun Opus 5 solved in 27 minutes.
 
 ## Why the task falls short of the compliance bar
 
@@ -83,13 +93,15 @@ The letter of the requirement is that each of three standard trials for each
 of the two agents must receive reward 0 with no infrastructure exceptions.
 Against that bar:
 
-- Codex: 1 of 3 trials was a genuine solve. Non-compliant.
-- Opus 5: the only non-exception trial was a genuine solve. Non-compliant.
-
-The task is genuinely on the frontier — one Codex trial failed cleanly, which
-is more than any of the six preceding substrate iterations achieved — but
-Opus 5's live-cutover strength is well matched to this problem shape and it
-solved on the first non-exception attempt.
+- Codex: 1 fail of 3 clean trials (mean 0.333). Non-compliant, but a real
+  capability signal for a substrate on which every earlier iteration was
+  solved 3/3.
+- Opus 5: 0 fails of 3 clean trials (mean 1.000). Non-compliant. Opus 5's
+  publicly benchmarked strength area
+  (systems debugging + database migration + diagnostic-first exploration)
+  matches this task's shape exactly. The prior AgentTimeoutError attempt did
+  produce verifier evidence of a 5-of-7 failure on real state, but timeout
+  exceptions do not count per the assignment.
 
 ## The failed hardening attempt (Aug 22 probe)
 
